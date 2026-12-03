@@ -17,16 +17,41 @@ body {
 }
 
 .game-title {
-  font-size: 40px;
-  font-weight: 800;
-  letter-spacing: 6px;
-  margin-bottom: 16px;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 32px;
+  font-weight: 400;
+  margin-bottom: 24px;
   text-align: center;
-  background: linear-gradient(90deg, #7aa2f7, #bb9af7, #f7768e);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.game-title .sp {
+  width: 20px;
+}
+
+/* Letras estilo bloques de Tetris: color por tetromino, bisel y sombra dura */
+.game-title .l {
+  color: var(--c);
+  text-shadow:
+    2px 2px 0 var(--d),
+    4px 4px 0 var(--d),
+    0 0 12px var(--c);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
+}
+
+.c1 { --c: #00f0f0; --d: #007a7a; }
+.c2 { --c: #f0f000; --d: #7a7a00; }
+.c3 { --c: #a000f0; --d: #50007a; }
+.c4 { --c: #00f000; --d: #007a00; }
+.c5 { --c: #f00000; --d: #7a0000; }
+.c6 { --c: #4a6cff; --d: #1a2a8a; }
+.c7 { --c: #f0a000; --d: #7a5000; }
+
+@media (max-width: 520px) {
+  .game-title { font-size: 20px; }
 }
 
 .wrapper {
