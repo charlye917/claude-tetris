@@ -121,7 +121,7 @@ body {
   width: 160px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   padding-top: 4px;
 }
 
@@ -236,14 +236,12 @@ kbd {
 
 /* ---- Toggle de tema ---- */
 #theme-toggle {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   background: var(--panel-bg);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 14px;
+  height: 36px;
+  padding: 0 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
