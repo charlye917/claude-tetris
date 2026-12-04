@@ -42,6 +42,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Skins visuales** (Retro, Neon, Pastel y Pixel art) que se cambian al instante desde el panel lateral, combinables con el tema oscuro o claro.
 
 ---
 
@@ -104,6 +105,15 @@ Define la estructura visual:
 
 Aporta el aspecto visual con estética _dark / retro arcade_ (modo oscuro por defecto, con un interruptor para cambiar a modo claro; la elección se guarda en `localStorage`): fondo oscuro, tipografía monoespaciada para los marcadores y _backdrop blur_ en los overlays.
 
+Además hay cuatro **skins**, seleccionables en el panel lateral y guardados en `localStorage.skin`. El atributo `data-skin` de `<html>` redefine las variables CSS en ambos temas:
+
+| Skin      | Bloques                                    |
+| --------- | ------------------------------------------ |
+| Retro     | Cuadrados de color plano (aspecto inicial) |
+| Neon      | Contorno con brillo sobre tablero negro    |
+| Pastel    | Colores suaves y esquinas redondeadas      |
+| Pixel art | Textura de píxeles sobre cada bloque       |
+
 ### 3. `game.js`
 
 Contiene toda la lógica del juego. A grandes rasgos:
@@ -116,6 +126,7 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Skins** (`SKINS`): cada uno aporta su paleta y su función de dibujo; `drawBlock` delega en el skin activo y `applySkin` redibuja sin recargar la página.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### Flujo del juego

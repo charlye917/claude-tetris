@@ -27,6 +27,91 @@ const COLORS_LIGHT = [
   '#ef6c00', // L
 ];
 
+// Paletas de los skins (mismo orden que COLORS: índice 0 = null)
+const NEON_COLORS = [null, '#00f6ff', '#fff200', '#d94bff', '#39ff6a', '#ff3b5c', '#5b7bff', '#ff9a1f'];
+const PASTEL_COLORS = [null, '#a8e6ef', '#ffe9a8', '#d9bdf0', '#bde8c0', '#f7b9bd', '#b9c4f2', '#ffd3ad'];
+const PASTEL_COLORS_LIGHT = [null, '#74cfdd', '#f5d264', '#bd93e3', '#8fd297', '#ef8f97', '#8fa0e6', '#fbb27a'];
+const PIXEL_COLORS = [null, '#3cbcfc', '#f8b800', '#b858f8', '#58d854', '#f85850', '#6888fc', '#fc9838'];
+const PIXEL_COLORS_LIGHT = [null, '#0088c8', '#d09000', '#8830c8', '#189830', '#c82820', '#3050c8', '#d86000'];
+
+function roundedRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+// Cada skin define su paleta por tema y cómo dibuja un bloque.
+// draw recibe la esquina en píxeles; drawBlock ya aplica la transparencia y hace save/restore.
+const SKINS = {
+  retro: {
+    colors: { dark: COLORS, light: COLORS_LIGHT },
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      // highlight
+      context.fillStyle = 'rgba(255,255,255,0.12)';
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    // El tablero es negro en ambos temas, así que la paleta no cambia
+    colors: { dark: NEON_COLORS, light: NEON_COLORS },
+    draw(context, px, py, size, color) {
+      const alpha = context.globalAlpha;
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      context.shadowBlur = 0;
+      context.fillStyle = color;
+      context.globalAlpha = alpha * 0.35;
+      context.fillRect(px + 4, py + 4, size - 8, size - 8);
+      context.globalAlpha = alpha;
+      context.fillRect(px + 10, py + 10, size - 20, size - 20);
+    },
+  },
+  pastel: {
+    colors: { dark: PASTEL_COLORS, light: PASTEL_COLORS_LIGHT },
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      roundedRectPath(context, px + 1.5, py + 1.5, size - 3, size - 3, 8);
+      context.fill();
+      // brillo suave en la parte superior
+      context.fillStyle = 'rgba(255,255,255,0.4)';
+      roundedRectPath(context, px + 6, py + 5, size - 12, 6, 3);
+      context.fill();
+    },
+  },
+  pixel: {
+    colors: { dark: PIXEL_COLORS, light: PIXEL_COLORS_LIGHT },
+    draw(context, px, py, size, color) {
+      const u = (size - 2) / 7; // textura sobre una rejilla de 7×7 «píxeles»
+      const dot = (cx, cy, w, h) => context.fillRect(px + 1 + cx * u, py + 1 + cy * u, w * u, h * u);
+      context.fillStyle = color;
+      dot(0, 0, 7, 7);
+      // bisel claro arriba e izquierda, con un destello
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      dot(0, 0, 6, 1);
+      dot(0, 1, 1, 5);
+      dot(2, 2, 2, 1);
+      dot(2, 3, 1, 1);
+      // bisel oscuro abajo y derecha, con tramado
+      context.fillStyle = 'rgba(0,0,0,0.35)';
+      dot(1, 6, 6, 1);
+      dot(6, 1, 1, 5);
+      dot(4, 4, 1, 1);
+      dot(5, 3, 1, 1);
+      dot(3, 5, 1, 1);
+      dot(5, 5, 1, 1);
+    },
+  },
+};
+
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -54,6 +139,7 @@ const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
 
 let theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+let skin = Object.hasOwn(SKINS, document.documentElement.dataset.skin) ? document.documentElement.dataset.skin : 'retro';
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
@@ -173,14 +259,11 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = (theme === 'light' ? COLORS_LIGHT : COLORS)[colorIndex];
+  const { colors, draw: drawSkinBlock } = SKINS[skin];
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  drawSkinBlock(context, x * size, y * size, size, colors[theme][colorIndex]);
+  context.restore();
 }
 
 function drawGrid() {
@@ -332,6 +415,24 @@ themeBtn.addEventListener('click', () => {
   applyTheme(theme === 'light' ? 'dark' : 'light');
   themeBtn.blur(); // evita que Espacio (caída) active el botón
 });
+
+/* ---- Selector de skin ---- */
+const skinBtns = document.querySelectorAll('#skin-selector button');
+
+function applySkin(name) {
+  skin = Object.hasOwn(SKINS, name) ? name : 'retro';
+  document.documentElement.dataset.skin = skin;
+  skinBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.skinOption === skin)));
+  try { localStorage.setItem('skin', skin); } catch (e) {}
+  if (board) { draw(); drawNext(); }
+}
+
+skinBtns.forEach(btn => btn.addEventListener('click', () => {
+  applySkin(btn.dataset.skinOption);
+  btn.blur(); // evita que Espacio (caída) active el botón
+}));
+
+applySkin(skin);
 
 applyTheme(theme);
 
