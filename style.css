@@ -255,3 +255,250 @@ kbd {
   outline: 2px solid var(--value);
   outline-offset: 2px;
 }
+
+/* ---- Selector de skin ---- */
+/* Panel más compacto para que quepa junto al tablero de 600px */
+.panel {
+  gap: 9px;
+}
+
+.panel .panel-section {
+  gap: 3px;
+}
+
+#theme-toggle {
+  height: 30px;
+}
+
+.controls ul {
+  gap: 3px;
+}
+
+#skin-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  /* por encima del overlay: el skin se puede cambiar en pausa y tras el game over */
+  position: relative;
+  z-index: 1;
+}
+
+#skin-selector button {
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  height: 24px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#skin-selector button:hover {
+  border-color: var(--value);
+}
+
+#skin-selector button:focus-visible {
+  outline: 2px solid var(--value);
+  outline-offset: 2px;
+}
+
+#skin-selector button[aria-pressed="true"] {
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-text);
+}
+
+/* ---- Skins ----
+   Retro usa los valores base. Cada skin define sus variables para el tema oscuro
+   y las redefine para el claro. Deben ir después de [data-theme="light"]. */
+
+/* Neon */
+[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e8f9ff;
+  --panel-bg: #07070f;
+  --border: #00b8d4;
+  --board-shadow: rgba(0, 229, 255, 0.45);
+  --label: #ff5cd6;
+  --value: #00f6ff;
+  --muted: #a9c7d6;
+  --kbd-bg: #10101f;
+  --kbd-border: #7a3cff;
+  --kbd-text: #e8f9ff;
+  --overlay-bg: rgba(0, 0, 0, 0.8);
+  --overlay-title: #ff4fa3;
+  --btn-bg: #00f6ff;
+  --btn-hover: #8afbff;
+  --btn-text: #000000;
+  --grid-color: #10202c;
+}
+
+[data-theme="light"][data-skin="neon"] {
+  --bg: #eef0fb;
+  --text: #14142b;
+  --panel-bg: #ffffff;
+  --border: #7a3cff;
+  --board-shadow: rgba(122, 60, 255, 0.45);
+  --label: #a3007a;
+  --value: #5a1fd1;
+  --muted: #3d3d5c;
+  --kbd-bg: #e9e4ff;
+  --kbd-border: #9b72ff;
+  --kbd-text: #1f1147;
+  --overlay-bg: rgba(238, 240, 251, 0.9);
+  --overlay-title: #a3007a;
+  --btn-bg: #5a1fd1;
+  --btn-hover: #45149f;
+  --btn-text: #ffffff;
+  --grid-color: #10202c;
+}
+
+/* El tablero de Neon es negro en ambos temas */
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas {
+  background: #000000;
+}
+
+[data-skin="neon"] #board,
+[data-skin="neon"] #next-canvas,
+[data-skin="neon"] #skin-selector button[aria-pressed="true"] {
+  box-shadow: 0 0 18px var(--board-shadow);
+}
+
+[data-skin="neon"]:not([data-theme="light"]) .value {
+  text-shadow: 0 0 8px var(--value);
+}
+
+/* Pastel */
+[data-skin="pastel"] {
+  --bg: #2b2638;
+  --text: #f3edfa;
+  --panel-bg: #362f47;
+  --border: #5b5075;
+  --board-shadow: rgba(20, 12, 35, 0.45);
+  --label: #cdbbe6;
+  --value: #ffc8dd;
+  --muted: #d3cae0;
+  --kbd-bg: #453c5c;
+  --kbd-border: #6d608c;
+  --kbd-text: #f3edfa;
+  --overlay-bg: rgba(43, 38, 56, 0.85);
+  --overlay-title: #ffc8dd;
+  --btn-bg: #cdb4f0;
+  --btn-hover: #dfcdfa;
+  --btn-text: #2b2038;
+  --grid-color: #423a56;
+}
+
+[data-theme="light"][data-skin="pastel"] {
+  --bg: #fdf1f5;
+  --text: #4a3b52;
+  --panel-bg: #fffafc;
+  --border: #e8c9d8;
+  --board-shadow: rgba(190, 130, 165, 0.25);
+  --label: #7d5b78;
+  --value: #8a4a86;
+  --muted: #64536c;
+  --kbd-bg: #f7e4ee;
+  --kbd-border: #dcb6ca;
+  --kbd-text: #4a3b52;
+  --overlay-bg: rgba(253, 241, 245, 0.88);
+  --overlay-title: #a33d6b;
+  --btn-bg: #f4b8d0;
+  --btn-hover: #f9cfdf;
+  --btn-text: #3f2440;
+  --grid-color: #f3e3eb;
+}
+
+[data-skin="pastel"] #board,
+[data-skin="pastel"] #next-canvas,
+[data-skin="pastel"] .overlay {
+  border-radius: 14px;
+}
+
+[data-skin="pastel"] #theme-toggle,
+[data-skin="pastel"] #skin-selector button,
+[data-skin="pastel"] #restart-btn {
+  border-radius: 999px;
+}
+
+/* Pixel art */
+[data-skin="pixel"] {
+  --bg: #1b1a2e;
+  --text: #fcfcfc;
+  --panel-bg: #0d0c1a;
+  --border: #7c7c9c;
+  --board-shadow: #000000;
+  --label: #b8b8d8;
+  --value: #f8d878;
+  --muted: #c8c8dc;
+  --kbd-bg: #2c2b48;
+  --kbd-border: #7c7c9c;
+  --kbd-text: #fcfcfc;
+  --overlay-bg: rgba(13, 12, 26, 0.85);
+  --overlay-title: #f87858;
+  --btn-bg: #f8d878;
+  --btn-hover: #fce8a8;
+  --btn-text: #1b1a2e;
+  --grid-color: #201f36;
+}
+
+[data-theme="light"][data-skin="pixel"] {
+  --bg: #e8dcc0;
+  --text: #2a2018;
+  --panel-bg: #f8f0d8;
+  --border: #5c4630;
+  --board-shadow: rgba(60, 40, 20, 0.55);
+  --label: #5c4630;
+  --value: #8c2c10;
+  --muted: #4c3c2c;
+  --kbd-bg: #e0d0a8;
+  --kbd-border: #5c4630;
+  --kbd-text: #2a2018;
+  --overlay-bg: rgba(232, 220, 192, 0.9);
+  --overlay-title: #8c2c10;
+  --btn-bg: #8c2c10;
+  --btn-hover: #6c1c08;
+  --btn-text: #fff8e8;
+  --grid-color: #e6dab8;
+}
+
+[data-skin="pixel"] body {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+[data-skin="pixel"] #board,
+[data-skin="pixel"] #next-canvas {
+  border: 3px solid var(--border);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 var(--board-shadow);
+}
+
+/* El borde más grueso del tablero se compensa con margen para no agrandar el layout */
+[data-skin="pixel"] #board {
+  margin: -2px;
+}
+
+[data-skin="pixel"] .value {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 29px;
+  letter-spacing: 0;
+}
+
+[data-skin="pixel"] kbd,
+[data-skin="pixel"] .overlay,
+[data-skin="pixel"] #theme-toggle,
+[data-skin="pixel"] #skin-selector button,
+[data-skin="pixel"] #restart-btn {
+  border-radius: 0;
+}
+
+[data-skin="pixel"] #theme-toggle,
+[data-skin="pixel"] #skin-selector button {
+  font-family: inherit;
+  font-weight: 700;
+}

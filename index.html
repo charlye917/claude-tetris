@@ -11,6 +11,13 @@
   <script>
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
   </script>
+  <script>
+    // La lista de skins debe coincidir con las claves de SKINS en game.js
+    try {
+      var savedSkin = localStorage.getItem('skin');
+      if (['retro', 'neon', 'pastel', 'pixel'].indexOf(savedSkin) !== -1) document.documentElement.dataset.skin = savedSkin;
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <h1 class="game-title" aria-label="TETRIS GAME"><span class="l c1">T</span><span class="l c2">E</span><span class="l c3">T</span><span class="l c4">R</span><span class="l c5">I</span><span class="l c6">S</span><span class="sp"></span><span class="l c7">G</span><span class="l c1">A</span><span class="l c2">M</span><span class="l c3">E</span></h1>
@@ -22,6 +29,15 @@
         <div class="panel-section">
           <span class="label">TEMA</span>
           <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Activar modo claro">☀ Claro</button>
+        </div>
+        <div class="panel-section">
+          <span class="label">SKIN</span>
+          <div id="skin-selector" role="group" aria-label="Skin visual">
+            <button type="button" data-skin-option="retro" aria-pressed="true">Retro</button>
+            <button type="button" data-skin-option="neon" aria-pressed="false">Neon</button>
+            <button type="button" data-skin-option="pastel" aria-pressed="false">Pastel</button>
+            <button type="button" data-skin-option="pixel" aria-pressed="false">Pixel art</button>
+          </div>
         </div>
         <div class="panel-section">
           <span class="label">SCORE</span>
