@@ -152,7 +152,9 @@ function softDrop() {
 
 function lockPiece() {
   merge();
+  const linesBefore = lines;
   clearLines();
+  updateCombo(lines > linesBefore);
   spawn();
 }
 
@@ -239,10 +241,11 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  showGameOverRecords();
 }
 
 function togglePause() {
-  if (gameOver) return;
+  if (!board || gameOver) return;
   paused = !paused;
   if (!paused) {
     lastTime = performance.now();
@@ -268,6 +271,7 @@ function loop(ts) {
     }
   }
   draw();
+  if (gameOver) return; // sin esto, endGame se dispararía otra vez en el siguiente frame
   animId = requestAnimationFrame(loop);
 }
 
@@ -281,6 +285,7 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
+  resetRecordsState();
   next = randomPiece();
   spawn();
   updateHUD();
@@ -290,6 +295,9 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  // no interceptar lo que se escribe en campos de formulario
+  if (e.target.matches?.('input, select, textarea')) return;
+  if (!board) return; // todavía en la pantalla de inicio
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -333,6 +341,194 @@ themeBtn.addEventListener('click', () => {
   themeBtn.blur(); // evita que Espacio (caída) active el botón
 });
 
+// ---- Tabla de récords ----
+const RECORDS_KEY = 'records';
+const MAX_RECORDS = 5;
+const MAX_NAME = 12;
+const DEFAULT_NAME = 'Anónimo';
+const FOCUS_DELAY = 500; // ms antes de enfocar el campo del nombre
+
+const startScreen = document.getElementById('start-screen');
+const startTable = document.getElementById('start-table');
+const playBtn = document.getElementById('play-btn');
+const resetRecordsBtn = document.getElementById('reset-records-btn');
+const gameOverRecords = document.getElementById('gameover-records');
+const gameOverTable = document.getElementById('gameover-table');
+const recordNotice = document.getElementById('record-notice');
+const recordForm = document.getElementById('record-form');
+const recordName = document.getElementById('record-name');
+
+let records = emptyRecords();
+let combo = 0;           // piezas consecutivas fijadas que eliminan líneas
+let gameBestCombo = 0;   // mejor combo de la partida en curso
+let pendingEntry = null; // puntuación que entra en el top y aún no se ha guardado
+let resetTimer = null;   // activo mientras se espera la confirmación del reset
+let writeFailed = false; // si no se puede escribir, manda lo que hay en memoria
+
+function emptyRecords() {
+  return { top: [], bestCombo: 0, maxLines: 0 };
+}
+
+function toCount(v) {
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+}
+
+function cleanName(v) {
+  const name = typeof v === 'string' ? v.trim().slice(0, MAX_NAME) : '';
+  return name || DEFAULT_NAME;
+}
+
+// Tolera datos ausentes o corruptos; si el almacenamiento falla, conserva lo que hay en memoria
+function loadRecords() {
+  if (writeFailed) return records;
+  let raw;
+  try { raw = localStorage.getItem(RECORDS_KEY); } catch (e) { return records; }
+  let data = null;
+  try { data = JSON.parse(raw); } catch (e) {}
+  const top = (Array.isArray(data?.top) ? data.top : [])
+    .filter(r => r && toCount(r.score) > 0)
+    .map(r => ({ name: cleanName(r.name), score: toCount(r.score), lines: toCount(r.lines), level: toCount(r.level) || 1 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_RECORDS);
+  return { top, bestCombo: toCount(data?.bestCombo), maxLines: toCount(data?.maxLines) };
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    writeFailed = false;
+  } catch (e) {
+    writeFailed = true;
+  }
+}
+
+function qualifies(value) {
+  return value > 0 && (records.top.length < MAX_RECORDS || value > records.top[MAX_RECORDS - 1].score);
+}
+
+function addCell(row, text, tag = 'td') {
+  const cell = document.createElement(tag);
+  cell.textContent = text;
+  row.appendChild(cell);
+  return cell;
+}
+
+function renderRecords(container, highlight = -1) {
+  const table = document.createElement('table');
+  table.className = 'records-table';
+  const head = table.createTHead().insertRow();
+  ['#', 'Nombre', 'Puntos', 'Líneas', 'Nivel'].forEach(t => addCell(head, t, 'th'));
+  const body = table.createTBody();
+  records.top.forEach((r, i) => {
+    const row = body.insertRow();
+    if (i === highlight) row.className = 'highlight';
+    [i + 1, r.name, r.score.toLocaleString(), r.lines, r.level].forEach(v => addCell(row, v));
+  });
+  if (!records.top.length) {
+    const cell = addCell(body.insertRow(), 'Sin récords todavía');
+    cell.colSpan = 5;
+    cell.className = 'records-empty';
+  }
+  const stats = document.createElement('p');
+  stats.className = 'records-stats';
+  stats.textContent = `Mejor combo: ${records.bestCombo} · Líneas máximas: ${records.maxLines}`;
+  container.replaceChildren(table, stats);
+}
+
+function updateCombo(cleared) {
+  combo = cleared ? combo + 1 : 0;
+  gameBestCombo = Math.max(gameBestCombo, combo);
+}
+
+// Se llama desde init: limpia el estado de la partida anterior y oculta las vistas de récords
+function resetRecordsState() {
+  savePendingEntry(); // reiniciar sin pulsar «Guardar» no pierde la puntuación
+  combo = 0;
+  gameBestCombo = 0;
+  recordName.blur();
+  startScreen.classList.add('hidden');
+  gameOverRecords.hidden = true;
+}
+
+function showGameOverRecords() {
+  records = loadRecords();
+  records.bestCombo = Math.max(records.bestCombo, gameBestCombo);
+  records.maxLines = Math.max(records.maxLines, lines);
+  saveRecords();
+
+  pendingEntry = qualifies(score) ? { score, lines, level } : null;
+  recordNotice.textContent = pendingEntry ? `¡Tu puntuación entra en el top ${MAX_RECORDS}!` : '';
+  recordNotice.hidden = !pendingEntry;
+  recordForm.hidden = !pendingEntry;
+  recordName.value = '';
+  renderRecords(gameOverTable);
+  gameOverRecords.hidden = false;
+  // Con retardo, para que las teclas de juego pulsadas al perder no acaben en el nombre
+  if (pendingEntry) setTimeout(() => { if (pendingEntry) recordName.focus({ preventScroll: true }); }, FOCUS_DELAY);
+}
+
+function savePendingEntry() {
+  if (!pendingEntry) return; // cada partida se guarda una sola vez
+  const entry = { name: cleanName(recordName.value), ...pendingEntry };
+  pendingEntry = null;
+  records = loadRecords();
+  records.top.push(entry);
+  records.top.sort((a, b) => b.score - a.score);
+  records.top.splice(MAX_RECORDS);
+  saveRecords();
+  const index = records.top.indexOf(entry);
+  recordNotice.textContent = index >= 0 ? '¡Puntuación guardada!' : `La puntuación ya no entra en el top ${MAX_RECORDS}`;
+  recordForm.hidden = true;
+  renderRecords(gameOverTable, index);
+}
+
+function cancelResetConfirm() {
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  resetRecordsBtn.textContent = 'Resetear récords';
+  resetRecordsBtn.classList.remove('confirm');
+}
+
+function showStartScreen() {
+  records = loadRecords();
+  renderRecords(startTable);
+  startScreen.classList.remove('hidden');
+}
+
+recordForm.addEventListener('submit', e => {
+  e.preventDefault();
+  document.activeElement?.blur();
+  savePendingEntry();
+});
+
+// Evita que un Espacio pulsado de más al terminar la partida llene el campo
+recordName.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !recordName.value) e.preventDefault();
+});
+
+playBtn.addEventListener('click', () => {
+  playBtn.blur();
+  cancelResetConfirm();
+  init();
+});
+
+// Confirmación en dos clics
+resetRecordsBtn.addEventListener('click', () => {
+  resetRecordsBtn.blur();
+  if (!resetTimer) {
+    resetRecordsBtn.textContent = '¿Seguro? Pulsa otra vez';
+    resetRecordsBtn.classList.add('confirm');
+    resetTimer = setTimeout(cancelResetConfirm, 3000);
+    return;
+  }
+  cancelResetConfirm();
+  records = emptyRecords();
+  saveRecords();
+  renderRecords(startTable);
+});
+
+restartBtn.addEventListener('click', () => restartBtn.blur());
+
 applyTheme(theme);
 
-init();
+showStartScreen();
