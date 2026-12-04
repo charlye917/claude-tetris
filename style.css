@@ -16,6 +16,8 @@
   --btn-hover: #9bbdff;
   --btn-text: #0f0f17;
   --grid-color: #22222e;
+  --record-highlight: rgba(255, 213, 79, 0.25);
+  --record-accent: #ffd54f;
   --title-stroke: rgba(255, 255, 255, 0.25);
   --glow: 12px;
 }
@@ -38,6 +40,8 @@
   --btn-hover: #1f3d94;
   --btn-text: #ffffff;
   --grid-color: #e3e5ee;
+  --record-highlight: rgba(224, 168, 0, 0.3);
+  --record-accent: #7a5600;
   --title-stroke: rgba(0, 0, 0, 0.35);
   --glow: 0px;
 }
@@ -252,6 +256,145 @@ kbd {
 }
 
 #theme-toggle:focus-visible {
+  outline: 2px solid var(--value);
+  outline-offset: 2px;
+}
+
+/* ---- Récords ---- */
+/* La pantalla de inicio cubre solo el tablero (300px + bordes) para dejar el panel accesible */
+.start-screen {
+  right: auto;
+  width: 302px;
+}
+
+.records-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--value);
+}
+
+.records-table {
+  width: 290px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+}
+
+.records-table th,
+.records-table td {
+  padding: 4px 3px;
+  text-align: right;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.records-table th {
+  font-size: 10px;
+  color: var(--label);
+  border-bottom: 1px solid var(--border);
+}
+
+.records-table th:nth-child(1) { width: 20px; }
+.records-table th:nth-child(3) { width: 62px; }
+.records-table th:nth-child(4) { width: 44px; }
+.records-table th:nth-child(5) { width: 38px; }
+
+.records-table th:nth-child(2),
+.records-table td:nth-child(2) {
+  text-align: left;
+}
+
+.records-table tr.highlight {
+  background: var(--record-highlight);
+  font-weight: 700;
+}
+
+.records-table .records-empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+.records-stats {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gameover-records {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.gameover-records[hidden],
+.record-notice[hidden],
+.record-form[hidden] {
+  display: none;
+}
+
+.record-notice {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--record-accent);
+}
+
+.record-form {
+  display: flex;
+  gap: 8px;
+}
+
+#record-name {
+  width: 160px;
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  user-select: text;
+}
+
+.btn {
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--btn-hover);
+}
+
+.btn-secondary,
+.btn-secondary:hover {
+  background: var(--panel-bg);
+  color: var(--text);
+  border-color: var(--border);
+  font-size: 12px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--value);
+}
+
+.btn-secondary.confirm {
+  color: var(--overlay-title);
+  border-color: var(--overlay-title);
+}
+
+#record-name:focus-visible,
+.btn:focus-visible {
   outline: 2px solid var(--value);
   outline-offset: 2px;
 }

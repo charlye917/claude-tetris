@@ -42,6 +42,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Tabla de récords local**: top 5 con nombre del jugador, mejor combo y máximo de líneas, guardados en `localStorage`. Se muestra en la pantalla de inicio (desde donde se pueden resetear con dos clics) y al terminar la partida.
 
 ---
 
@@ -86,6 +87,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+La partida empieza al pulsar **Jugar** en la pantalla de inicio. Si al terminar tu puntuación entra en el top 5, escribe tu nombre (máximo 12 caracteres; vacío se guarda como «Anónimo») y pulsa **Guardar** o `Enter`. Si reinicias sin guardar, la puntuación se guarda igualmente con lo que haya en el campo.
+
+Un **combo** es el número de piezas consecutivas que, al fijarse, eliminan al menos una línea.
+
 ---
 
 ## Cómo funciona
@@ -99,6 +104,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Una pantalla de inicio (`#start-screen`) con la tabla de récords.
 
 ### 2. `style.css`
 
@@ -116,11 +122,14 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Limpieza de líneas** (`clearLines`): recorre el tablero de abajo hacia arriba; cada fila completa se elimina y se inserta una vacía en la cima.
 - **Puntuación**: usa la tabla clásica `[0, 100, 300, 500, 800]` multiplicada por el nivel actual; el hard drop suma 2 puntos por celda recorrida y el soft drop 1 punto por fila.
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
+- **Récords** (`loadRecords` / `saveRecords`): se guardan en `localStorage.records` como `{ top, bestCombo, maxLines }`; la lectura tolera datos ausentes o corruptos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
 ### Flujo del juego
 
 ```
+showStartScreen()                   → récords y botón «Jugar»
+  ↓
 init()
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()
